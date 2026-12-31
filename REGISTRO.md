@@ -1,5 +1,10 @@
 # Registro de versiones
 
+## v2.3 (2026-12-31)
+- El logo está animado: parpadea, cambia de color y de gesto según lo que hace Claude, reacciona a los mensajes enviados y se duerme tras 3 minutos sin uso.
+- Con «reducir movimiento» activado en Claude Code solo cambian los colores.
+- El lanzador es el mismo de la v2.2.
+
 ## v2.2 (2026-12-31)
 - La cabecera pasa a estar debajo del cuadro de texto.
 - La cabecera muestra a la derecha la temperatura de CPU y GPU, el uso de CPU y RAM, y el porcentaje libre de la ventana de contexto.

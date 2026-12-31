@@ -20,6 +20,7 @@ test('al continuar una conversación muestra los datos sin bienvenida', async ($
   on('http.fetch', () => {
     throw new Error('sin LibreHardwareMonitor')
   })
+  on('settings.read', () => ({ value: { prefersReducedMotion: false } }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   await $.session.start({ cwd: 'C:\\Users\\ana\\Desktop', surface: 'terminal', isInteractive: true })
 

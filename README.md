@@ -4,7 +4,7 @@ Lleva [Claude Code](https://code.claude.com/docs) en un pendrive y lo abre en Wi
 
 ## Preparar el pendrive
 
-1. Copia al pendrive el contenido de [`versiones/v2.2`](versiones/v2.2). Mejor con formato exFAT, que funciona en los tres sistemas.
+1. Copia al pendrive el contenido de [`versiones/v2.3`](versiones/v2.3). Mejor con formato exFAT, que funciona en los tres sistemas.
 2. Abre Claude Portable: si falta Claude Code para ese sistema, se ofrece a descargarlo (unos 320 MB).
 
 Para descargar otros sistemas por adelantado: `ClaudePortable.exe --agregar linux linux-arm mac mac-intel windows`.
@@ -25,6 +25,8 @@ Las instrucciones de uso están en [`plantilla/LEEME.txt`](plantilla/LEEME.txt).
 ## Cabecera fija
 
 El mod de [`plantilla/cabecera`](plantilla/cabecera) mantiene a la vista el icono, la versión, el modelo, el plan y la carpeta, y a la derecha las temperaturas, el uso de CPU y RAM y el contexto libre. Lee las temperaturas de LibreHardwareMonitor en `localhost:8085`; sin él, el lanzador mide CPU y RAM (y las temperaturas en Linux). Para usarlo también en un Claude Code instalado, copia esa carpeta a `~/.claude/mods/cabecera` y añade su ruta a `CLAUDE_CODE_PLUGIN_DIRS` en el bloque `env` de `~/.claude/settings.json`.
+
+El logo está animado: su color y sus gestos indican si Claude piensa, lee, escribe, ejecuta, espera respuesta o ha terminado, y reacciona a algunas palabras de los mensajes. Los estados se definen en [`cara.ts`](plantilla/cabecera/hooks/cara.ts).
 
 ## Código
 

@@ -1,16 +1,19 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { Datos, Medidas } from '../types'
+import type { Cara, Datos, Medidas } from '../types'
+import { animar, saludar } from './animo'
+import { dibujar, REPOSO } from './cara'
 import { anotar, medir } from './medidas'
 
-// Mismo dibujo que la bienvenida de Claude Code, en medias celdas.
-const ICONO = [' ▐▛███▛█ ', '▝▜██████▀', ' ▝▝   ▝▝ ']
+// Mismo dibujo que la bienvenida de Claude Code.
+const ICONO = dibujar(REPOSO)
 const MEDIR_MS = 5000
 const NIVELES = ['low', 'medium', 'high', 'xhigh', 'max']
 
 const datos = atom({ plugin: 'cabecera', key: 'datos' } as const, { version: '', modelo: '', plan: '', carpeta: '' })
 const medidas = atom({ plugin: 'cabecera', key: 'medidas' } as const, {} as Medidas)
+const cara = atom({ plugin: 'cabecera', key: 'cara' } as const, null as Cara | null)
 
 // claude-opus-5-6 → Opus 5.6
 function nombre(modelo: string): string {
@@ -41,6 +44,8 @@ async function carpeta($: EngineInterface): Promise<string> {
 }
 
 export const register: Register = on => {
+  animar(on)
+
   on('session.start', async ($, e, next) => {
     const r = await next(e)
     // Al continuar una conversación no hay bienvenida de la que tomar los datos.
@@ -53,6 +58,7 @@ export const register: Register = on => {
       carpeta: await carpeta($),
     })
     await anotar($, { tokens: tokensLibres((await $.session.usage()).context) })
+    await saludar($)
     void medir($)
     $.clock.every(MEDIR_MS, () => medir($))
     return r
@@ -99,6 +105,8 @@ export const register: Register = on => {
   on('ui.render', { component: 'StatusLine' }, async ($, e, next) => {
     const d = await read($, datos)
     const m = await read($, medidas)
+    const c = await read($, cara)
+    const tono = c?.color ?? 'claude'
     if (!d.version) return next(e)
 
     const { Box, Text } = $.ui.resolve(e)
@@ -106,13 +114,14 @@ export const register: Register = on => {
     const titulo = (
       <Text wrap="truncate-end">
         <Text bold>Claude Code</Text> <Text color="inactive">v{d.version}</Text>
+        {c?.texto ? <Text color={tono}> · {c.texto}</Text> : null}
       </Text>
     )
     // En una ventana muy baja, una sola línea.
     if (e.props.maxRows < ICONO.length) {
       return (
         <Text wrap="truncate-end">
-          <Text color="claude">✻ </Text>
+          <Text color={tono}>✻ </Text>
           <Text bold>Claude Code</Text> <Text color="inactive">v{d.version} · {detalle}</Text>
         </Text>
       )
@@ -147,8 +156,8 @@ export const register: Register = on => {
     const banner = (
       <Box flexDirection="row" gap={2} width={e.props.columns}>
         <Box flexDirection="column" flexShrink={0}>
-          {ICONO.map(fila => (
-            <Text color="claude">{fila}</Text>
+          {(c?.filas ?? ICONO).map(fila => (
+            <Text color={tono}>{fila}</Text>
           ))}
         </Box>
         <Box flexDirection="column" flexGrow={1} flexShrink={1}>

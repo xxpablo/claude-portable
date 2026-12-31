@@ -1,0 +1,6 @@
+{
+  "name": "cabecera",
+  "version": "1.1.0",
+  "description": "Deja siempre visibles el icono de Claude, la versión, el modelo, el plan y la carpeta",
+  "types": "./types/index.d.ts"
+}
