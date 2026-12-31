@@ -1,0 +1,17 @@
+﻿CLAUDE PORTABLE
+
+1. Conecta el pendrive y abre ClaudePortable.exe.
+2. Verifica tu cuenta de Claude en la ventana privada que se abre.
+3. Claude Code queda abierto en el Escritorio de ese equipo.
+   Para trabajar en otra carpeta, arrástrala sobre ClaudePortable.exe.
+4. Escribe /exit para salir. La sesión se borra del pendrive.
+   Cierra también la ventana privada del navegador.
+
+No retires el pendrive con Claude abierto: la sesión quedaría guardada en él
+hasta la próxima vez que lo abras.
+
+El historial de conversaciones se conserva en datos\config, sin cifrar.
+Actualizar.cmd descarga la última versión de Claude Code.
+Alternativa.cmd sirve si el equipo bloquea ClaudePortable.exe.
+
+Necesita Windows 10 (1809) o posterior de 64 bits e internet.
