@@ -10,9 +10,10 @@ fn main() {
     let mut log = fs::OpenOptions::new().create(true).append(true).open(base.join("log.txt")).unwrap();
     writeln!(
         log,
-        "[{args}] cwd={} clave={:?} tmp={} cred={}",
+        "[{args}] cwd={} clave={:?} mods={:?} tmp={} cred={}",
         env::current_dir().unwrap().display(),
         env::var("ANTHROPIC_API_KEY").ok(),
+        env::var("CLAUDE_CODE_PLUGIN_DIRS").ok().map(|m| m.ends_with("cabecera")),
         env::var("CLAUDE_CODE_TMPDIR").unwrap(),
         cred.exists()
     )

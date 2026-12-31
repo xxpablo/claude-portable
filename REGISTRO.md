@@ -1,5 +1,8 @@
 # Registro de versiones
 
+## v2.1 (2026-12-31)
+- El icono de Claude, la versión, el modelo, el plan y la carpeta quedan siempre visibles sobre el cuadro de escritura. Es un mod de Claude Code (`app/cabecera`); para quitarlo, basta con borrar esa carpeta.
+
 ## v2.0 (2026-12-31)
 - Reescrita en Rust, sin dependencias ni PowerShell al abrir. Medido en Windows frente a v1.0: de 0,5-2,6 s a 0,12 s hasta abrir Claude, y de 97 a 10 MB de memoria.
 - Nuevas versiones para Linux (x64 y ARM) y macOS (Apple Silicon e Intel).

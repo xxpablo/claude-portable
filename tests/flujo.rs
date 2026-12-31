@@ -16,6 +16,7 @@ fn preparar(nombre: &str) -> PathBuf {
     let app = base.join("app").join(plataforma());
     fs::create_dir_all(&app).unwrap();
     fs::create_dir_all(base.join("trabajo")).unwrap();
+    fs::create_dir_all(base.join("app/cabecera")).unwrap();
     let ext = std::env::consts::EXE_SUFFIX;
     let imitacion = Path::new(EXE).parent().unwrap().join(format!("examples/imitacion{ext}"));
     fs::copy(imitacion, app.join(format!("claude{ext}"))).unwrap();
@@ -40,7 +41,7 @@ fn sin_rastro(base: &Path) {
     for linea in log.lines() {
         let tmp = linea.split("tmp=").nth(1).unwrap().split(" cred=").next().unwrap();
         assert!(!Path::new(tmp).exists(), "queda {tmp}");
-        assert!(linea.contains("clave=None"), "{linea}");
+        assert!(linea.contains("clave=None mods=Some(true)"), "{linea}");
     }
 }
 

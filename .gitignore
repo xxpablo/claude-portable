@@ -3,3 +3,4 @@
 claude.exe
 datos/
 .credentials.json
+/plantilla/cabecera/.claude-plugin/types/

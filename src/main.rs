@@ -27,6 +27,8 @@ struct Portable {
     claude: PathBuf,
     config: PathBuf,
     tmp: PathBuf,
+    /// Mod que deja siempre visibles el icono, la versión, el modelo y la carpeta.
+    cabecera: PathBuf,
 }
 
 fn main() {
@@ -114,7 +116,7 @@ fn abrir(carpeta: &str) -> Res<i32> {
     let tmp = env::temp_dir().join(format!("claude-portable-{}", process::id()));
     sistema::crear_privada(&tmp).map_err(|e| format!("No se puede crear {}: {e}", tmp.display()))?;
 
-    let mut p = Portable { claude, config, tmp };
+    let mut p = Portable { claude, config, tmp, cabecera: base.join("app").join("cabecera") };
     let resultado = p.sesion(&carpeta);
 
     sistema::terminar_por_ruta(&p.claude);
@@ -186,6 +188,9 @@ impl Portable {
             .env("DISABLE_INSTALLATION_CHECKS", "1");
         for t in if cfg!(windows) { &["TEMP", "TMP"][..] } else { &["TMPDIR"] } {
             c.env(t, &self.tmp);
+        }
+        if self.cabecera.is_dir() {
+            c.env("CLAUDE_CODE_PLUGIN_DIRS", &self.cabecera);
         }
         if let Ok(yo) = env::current_exe() {
             c.env("BROWSER", yo);

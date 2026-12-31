@@ -4,7 +4,7 @@ Lleva [Claude Code](https://code.claude.com/docs) en un pendrive y lo abre en Wi
 
 ## Preparar el pendrive
 
-1. Copia al pendrive el contenido de [`versiones/v2.0`](versiones/v2.0). Mejor con formato exFAT, que funciona en los tres sistemas.
+1. Copia al pendrive el contenido de [`versiones/v2.1`](versiones/v2.1). Mejor con formato exFAT, que funciona en los tres sistemas.
 2. Abre Claude Portable: si falta Claude Code para ese sistema, se ofrece a descargarlo (unos 320 MB).
 
 Para descargar otros sistemas por adelantado: `ClaudePortable.exe --agregar linux linux-arm mac mac-intel windows`.
@@ -21,6 +21,10 @@ Las instrucciones de uso están en [`plantilla/LEEME.txt`](plantilla/LEEME.txt).
 - Lo que Claude haga en el equipo por encargo tuyo queda en el equipo, y el sistema puede conservar sus propios registros.
 
 Úsalo solo en equipos en los que tengas permiso, y evita iniciar sesión en equipos en los que no confíes.
+
+## Cabecera fija
+
+El mod de [`plantilla/cabecera`](plantilla/cabecera) mantiene a la vista el icono, la versión, el modelo, el plan y la carpeta. Para usarlo también en un Claude Code instalado, copia esa carpeta a `~/.claude/mods/cabecera` y añade su ruta a `CLAUDE_CODE_PLUGIN_DIRS` en el bloque `env` de `~/.claude/settings.json`.
 
 ## Código
 
