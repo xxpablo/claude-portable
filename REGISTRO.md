@@ -1,5 +1,13 @@
 # Registro de versiones
 
+## v2.0 (2026-12-31)
+- Reescrita en Rust, sin dependencias ni PowerShell al abrir. Medido en Windows frente a v1.0: de 0,5-2,6 s a 0,12 s hasta abrir Claude, y de 97 a 10 MB de memoria.
+- Nuevas versiones para Linux (x64 y ARM) y macOS (Apple Silicon e Intel).
+- Si falta Claude Code para el sistema del equipo, se ofrece a descargarlo. `Actualizar.cmd` renueva todos los sistemas del pendrive.
+- En macOS borra también la credencial del Llavero.
+- Los temporales pasan al disco del equipo, más rápido, y se borran al salir.
+- `Crear-Pendrive.cmd` y `Alternativa.cmd` desaparecen: basta con copiar la carpeta.
+
 ## v1.0 (2026-12-31)
 - Primera versión: lanzador `ClaudePortable.exe`, inicio de sesión en ventana privada y borrado de la sesión al salir.
 - `Crear-Pendrive.cmd` prepara el pendrive y `Actualizar.cmd` renueva Claude Code, con comprobación de SHA-256 y firma.

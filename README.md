@@ -1,26 +1,38 @@
 # Claude Portable
 
-Lleva [Claude Code](https://code.claude.com/docs) en un pendrive y lo abre en cualquier Windows sin instalarlo: solo hay que verificar la cuenta de Claude. Proyecto personal, no oficial de Anthropic.
+Lleva [Claude Code](https://code.claude.com/docs) en un pendrive y lo abre en Windows, Linux y macOS sin instalarlo: solo hay que verificar la cuenta de Claude. Proyecto personal, no oficial de Anthropic.
 
-## Crear el pendrive
+## Preparar el pendrive
 
-Abre `Crear-Pendrive.cmd` e indica la letra de la unidad. No formatea ni borra otros archivos. Compila el lanzador, descarga Claude Code (unos 315 MB) desde el servidor oficial y comprueba su SHA-256 y su firma digital.
+1. Copia al pendrive el contenido de [`versiones/v2.0`](versiones/v2.0). Mejor con formato exFAT, que funciona en los tres sistemas.
+2. Abre Claude Portable: si falta Claude Code para ese sistema, se ofrece a descargarlo (unos 320 MB).
 
-## Usarlo
+Para descargar otros sistemas por adelantado: `ClaudePortable.exe --agregar linux linux-arm mac mac-intel windows`.
 
-Las instrucciones están en [`src/LEEME.txt`](src/LEEME.txt), que se copia al pendrive.
+Las instrucciones de uso están en [`plantilla/LEEME.txt`](plantilla/LEEME.txt).
 
 ## Qué hace con tu cuenta y con el equipo
 
-- Pide verificar la cuenta en cada uso, en una ventana InPrivate de Edge.
-- Al salir cierra la sesión y borra la credencial, también si se cierra la ventana con la X.
-- Si se retira el pendrive o se corta la luz con Claude abierto, la credencial queda en él hasta el siguiente uso.
-- La configuración, el historial y los temporales de Claude van al pendrive. Lo que Claude haga en el equipo por encargo tuyo sí queda en el equipo.
-- El historial se conserva sin cifrar en `datos\config`. Para eliminarlo, borra la carpeta `datos`.
-- Windows puede conservar sus propios registros de los programas abiertos.
+- Pide verificar la cuenta en cada uso, en una ventana privada: Edge en Windows; Chrome, Edge, Brave o Firefox en macOS, y también Chromium en Linux. Si no hay ninguno, deja el enlace en pantalla.
+- Al salir cierra la sesión y borra la credencial, también si se cierra la ventana.
+- En macOS, Claude Code guarda la credencial en el Llavero del equipo. Al salir se borra de allí.
+- Si se retira el pendrive o se corta la luz con Claude abierto, la credencial queda guardada hasta el siguiente uso.
+- La configuración y el historial van al pendrive, sin cifrar, en `datos/config`. Los temporales van al disco del equipo y se borran al salir.
+- Lo que Claude haga en el equipo por encargo tuyo queda en el equipo, y el sistema puede conservar sus propios registros.
 
 Úsalo solo en equipos en los que tengas permiso, y evita iniciar sesión en equipos en los que no confíes.
 
+## Código
+
+Rust sin dependencias, un ejecutable de unos 0,4 MB por sistema.
+
+```
+cargo build --release
+cargo test
+```
+
+GitHub Actions compila y prueba cada cambio en Windows, Linux (x64 y ARM) y macOS (Apple Silicon e Intel), con pendrives FAT32 y exFAT virtuales. Las pruebas no incluyen un inicio de sesión real.
+
 ## Requisitos
 
-Windows 10 1809 o posterior de 64 bits e internet. Git es opcional.
+Windows 10 1809 o posterior de 64 bits, o una versión de Linux o macOS compatible con Claude Code, e internet. En Linux hace falta `curl` para descargar.
