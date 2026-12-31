@@ -5,8 +5,8 @@ import { elegir } from './medidas'
 const FRANJA = {
   plugin: 'cabecera',
   surface: 'terminal',
-  component: 'AbovePrompt',
-  props: { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 12, bodyColumns: 95, scroll: { offset: 0, bodyRows: 12 }, view: {} },
+  component: 'StatusLine',
+  props: { text: null, isManaged: false, isWorking: false, maxRows: 5, columns: 100 },
 } as const
 
 test('al continuar una conversación muestra los datos sin bienvenida', async ($, on) => {

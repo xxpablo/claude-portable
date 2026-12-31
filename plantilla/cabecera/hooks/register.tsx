@@ -95,10 +95,11 @@ export const register: Register = on => {
     return r
   })
 
-  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
+  // Bajo el cuadro de texto. Claude Code da ahí cinco filas como mucho.
+  on('ui.render', { component: 'StatusLine' }, async ($, e, next) => {
     const d = await read($, datos)
     const m = await read($, medidas)
-    if (e.surface !== 'terminal' || e.props.hasSurvey || !d.version) return next(e)
+    if (!d.version) return next(e)
 
     const { Box, Text } = $.ui.resolve(e)
     const detalle = [d.modelo, d.plan].filter(Boolean).join(' · ')
@@ -143,8 +144,8 @@ export const register: Register = on => {
         </Text>
       </Box>
     )
-    return (
-      <Box flexDirection="row" gap={2} width={e.props.bodyColumns} paddingTop={e.props.maxRows > 8 ? 1 : 0}>
+    const banner = (
+      <Box flexDirection="row" gap={2} width={e.props.columns}>
         <Box flexDirection="column" flexShrink={0}>
           {ICONO.map(fila => (
             <Text color="claude">{fila}</Text>
@@ -155,7 +156,15 @@ export const register: Register = on => {
           <Text color="inactive" wrap="truncate-end">{detalle}</Text>
           <Text color="inactive" wrap="truncate-middle">{d.carpeta}</Text>
         </Box>
-        {e.props.bodyColumns >= 64 ? panel : null}
+        {e.props.columns >= 64 ? panel : null}
+      </Box>
+    )
+    if (!e.props.text) return banner
+    // Si la persona tiene su propia barra de estado, se conserva debajo.
+    return (
+      <Box flexDirection="column">
+        {banner}
+        {await next(e)}
       </Box>
     )
   })

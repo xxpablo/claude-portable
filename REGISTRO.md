@@ -1,6 +1,7 @@
 # Registro de versiones
 
 ## v2.2 (2026-12-31)
+- La cabecera pasa a estar debajo del cuadro de texto.
 - La cabecera muestra a la derecha la temperatura de CPU y GPU, el uso de CPU y RAM, y el porcentaje libre de la ventana de contexto.
 - Los datos salen de LibreHardwareMonitor si está abierto con su servidor web. Si no, el lanzador mide CPU y RAM, y en Linux también las temperaturas. Lo que el equipo no informa aparece como `n/d`.
 
