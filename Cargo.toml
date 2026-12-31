@@ -1,0 +1,15 @@
+[package]
+name = "claude-portable"
+version = "2.0.0"
+edition = "2021"
+rust-version = "1.89"
+publish = false
+
+[dependencies]
+
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true

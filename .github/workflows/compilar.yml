@@ -1,0 +1,36 @@
+name: Compilar y probar
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unix:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { plataforma: linux-x64, maquina: ubuntu-latest, destino: x86_64-unknown-linux-musl }
+          - { plataforma: linux-arm64, maquina: ubuntu-24.04-arm, destino: aarch64-unknown-linux-musl }
+          - { plataforma: darwin-arm64, maquina: macos-latest, destino: aarch64-apple-darwin }
+          - { plataforma: darwin-x64, maquina: macos-15-intel, destino: x86_64-apple-darwin }
+    runs-on: ${{ matrix.maquina }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable --no-self-update && rustup target add ${{ matrix.destino }}
+      - run: cargo test --release --target ${{ matrix.destino }}
+      - run: cargo build --release --examples --bins --target ${{ matrix.destino }}
+      - run: bash tests/usb.sh ${{ matrix.plataforma }} target/${{ matrix.destino }}/release
+      - run: mkdir salida && cp target/${{ matrix.destino }}/release/claude-portable salida/${{ matrix.plataforma }} && ls -l salida
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.plataforma }}
+          path: salida/
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable --no-self-update
+      - run: cargo test --release
