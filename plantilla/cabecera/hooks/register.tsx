@@ -1,13 +1,16 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { Datos } from '../types'
+import type { Datos, Medidas } from '../types'
+import { anotar, medir } from './medidas'
 
 // Mismo dibujo que la bienvenida de Claude Code, en medias celdas.
 const ICONO = [' ▐▛███▛█ ', '▝▜██████▀', ' ▝▝   ▝▝ ']
+const MEDIR_MS = 5000
 const NIVELES = ['low', 'medium', 'high', 'xhigh', 'max']
 
 const datos = atom({ plugin: 'cabecera', key: 'datos' } as const, { version: '', modelo: '', plan: '', carpeta: '' })
+const medidas = atom({ plugin: 'cabecera', key: 'medidas' } as const, {} as Medidas)
 
 // claude-opus-5-6 → Opus 5.6
 function nombre(modelo: string): string {
@@ -28,6 +31,9 @@ async function guardar($: EngineInterface, nuevo: Partial<Datos>): Promise<void>
   }
 }
 
+// Porcentaje de la ventana de contexto que queda libre; se conoce desde la primera respuesta.
+const tokensLibres = (c: { percent?: number }) => (c.percent === undefined ? undefined : 100 - c.percent)
+
 async function carpeta($: EngineInterface): Promise<string> {
   const ruta = await $.session.root()
   const casa = (await $.env.get('USERPROFILE')) ?? (await $.env.get('HOME'))
@@ -46,7 +52,15 @@ export const register: Register = on => {
       plan: antes.plan || (typeof plan === 'string' ? plan : ''),
       carpeta: await carpeta($),
     })
+    await anotar($, { tokens: tokensLibres((await $.session.usage()).context) })
+    void medir($)
+    $.clock.every(MEDIR_MS, () => medir($))
     return r
+  })
+
+  on('session.measure', async ($, e, next) => {
+    await anotar($, { tokens: tokensLibres(e.context) })
+    return next(e)
   })
 
   // La bienvenida ya trae los textos exactos. Se toman de ahí y se oculta, para no verla dos veces.
@@ -83,6 +97,7 @@ export const register: Register = on => {
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     const d = await read($, datos)
+    const m = await read($, medidas)
     if (e.surface !== 'terminal' || e.props.hasSurvey || !d.version) return next(e)
 
     const { Box, Text } = $.ui.resolve(e)
@@ -101,18 +116,46 @@ export const register: Register = on => {
         </Text>
       )
     }
+    // Amarillo o rojo al acercarse al límite.
+    const dato = (v: number | undefined, unidad: string, aviso: number, alarma: number) => {
+      if (v === undefined) return <Text color="inactive">{'n/d'.padStart(4)}</Text>
+      const color = v >= alarma ? 'error' : v >= aviso ? 'warning' : 'text'
+      return <Text color={color}>{`${v}${unidad}`.padStart(4)}</Text>
+    }
+    const libres = m.tokens
+    const panel = (
+      <Box flexDirection="column" flexShrink={0}>
+        <Text>
+          <Text color="inactive">Temp  CPU </Text>{dato(m.tempCpu, '°', 80, 90)}
+          <Text color="inactive"> · GPU </Text>{dato(m.tempGpu, '°', 80, 90)}
+        </Text>
+        <Text>
+          <Text color="inactive">Uso   CPU </Text>{dato(m.cpu, '%', 80, 95)}
+          <Text color="inactive"> · RAM </Text>{dato(m.ram, '%', 85, 95)}
+        </Text>
+        <Text>
+          <Text color="inactive">Tokens libres </Text>
+          {libres === undefined ? (
+            <Text color="inactive">—</Text>
+          ) : (
+            <Text color={libres <= 10 ? 'error' : libres <= 25 ? 'warning' : 'text'}>{`${libres}%`}</Text>
+          )}
+        </Text>
+      </Box>
+    )
     return (
-      <Box flexDirection="row" gap={2} paddingTop={e.props.maxRows > 8 ? 1 : 0}>
+      <Box flexDirection="row" gap={2} width={e.props.bodyColumns} paddingTop={e.props.maxRows > 8 ? 1 : 0}>
         <Box flexDirection="column" flexShrink={0}>
           {ICONO.map(fila => (
             <Text color="claude">{fila}</Text>
           ))}
         </Box>
-        <Box flexDirection="column" flexShrink={1}>
+        <Box flexDirection="column" flexGrow={1} flexShrink={1}>
           {titulo}
           <Text color="inactive" wrap="truncate-end">{detalle}</Text>
           <Text color="inactive" wrap="truncate-middle">{d.carpeta}</Text>
         </Box>
+        {e.props.bodyColumns >= 64 ? panel : null}
       </Box>
     )
   })

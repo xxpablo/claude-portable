@@ -1,5 +1,9 @@
 # Registro de versiones
 
+## v2.2 (2026-12-31)
+- La cabecera muestra a la derecha la temperatura de CPU y GPU, el uso de CPU y RAM, y el porcentaje libre de la ventana de contexto.
+- Los datos salen de LibreHardwareMonitor si está abierto con su servidor web. Si no, el lanzador mide CPU y RAM, y en Linux también las temperaturas. Lo que el equipo no informa aparece como `n/d`.
+
 ## v2.1 (2026-12-31)
 - El icono de Claude, la versión, el modelo, el plan y la carpeta quedan siempre visibles sobre el cuadro de escritura. Es un mod de Claude Code (`app/cabecera`); para quitarlo, basta con borrar esa carpeta.
 

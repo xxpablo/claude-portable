@@ -2,6 +2,7 @@
 //! Al salir, o si se cierra la ventana, borra la sesión de la cuenta.
 
 mod descarga;
+mod medir;
 #[cfg_attr(windows, path = "windows.rs")]
 #[cfg_attr(unix, path = "unix.rs")]
 mod sistema;
@@ -40,6 +41,10 @@ fn main() {
         && (primero.starts_with("https://") || primero.starts_with("http://"))
     {
         process::exit(!sistema::abrir_privado(primero) as i32);
+    }
+
+    if primero == "--medir" {
+        return medir::escribir();
     }
 
     let resultado = match primero {

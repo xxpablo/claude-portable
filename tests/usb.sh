@@ -42,6 +42,9 @@ else
     done
 fi
 
+echo "== medidas"
+"$bin/claude-portable" --medir
+
 echo "== Claude Code oficial"
 real="$tmp/real"
 copiar "$real"
